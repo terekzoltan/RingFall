@@ -44,6 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="store_true", help="Print the Ringfall brain version and exit.")
 
     subparsers = parser.add_subparsers(dest="command")
+    inbox = subparsers.add_parser("inbox", help="Read issued Aster results in a single Core inbox session.")
+    inbox.add_argument("--actor", required=True, help="Actor selected by the local host.")
+    inbox.add_argument("invocations", nargs="+", help="Trusted ID=manifest_sha256 pairs in delivery order.")
+
     mock_parser = subparsers.add_parser("mock", help="Deterministic mock commands.")
     mock_subparsers = mock_parser.add_subparsers(dest="mock_command")
 
@@ -106,6 +110,20 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.version:
         print(f"Ringfall Brain {__version__}")
+        return 0
+
+    if args.command == "inbox":
+        from ringfall_brain.aster_inbox import read_inbox
+
+        try:
+            ticks = read_inbox(args.actor, args.invocations)
+        except BrainValidationError:
+            print(json.dumps({"schema_valid": False, "status": "invalid_result"}))
+            return 2
+        except (OSError, RuntimeError, ValueError):
+            print("Core inbox input unavailable or rejected", file=sys.stderr)
+            return 2
+        print(json.dumps({"schema_valid": True, "ticks": ticks}, separators=(",", ":")))
         return 0
 
     if args.command == "mock" and args.mock_command == "pulse":

@@ -1,3 +1,29 @@
 src/ringfall-brain/examples/aster-a1-context.example.json text eol=lf
 ops/stage-sources/** text eol=lf
 docs/plans/Combined-Execution-Sequencing-Plan.md text eol=lf
+
+# The Aster gate verifies exact Git bytes, including historical mixed line endings.
+src/ringfall-core/Ringfall.Core.Tests/AsterF1GatedExecutionTests.cs text eol=lf
+src/ringfall-core/Ringfall.Core.Tests/AsterF1P1EvidenceTests.cs text eol=lf
+src/ringfall-core/Ringfall.Core.Tests/HeadlessCliTests.cs -text
+src/ringfall-core/Ringfall.Core/AssemblyInfo.cs -text
+src/ringfall-core/Ringfall.Core/CoreInfo.cs -text
+src/ringfall-core/Ringfall.Core/Formal/AsterF1FactExporter.cs -text
+src/ringfall-core/Ringfall.Core/Formal/AsterF1GatedExecution.cs text eol=lf
+src/ringfall-core/Ringfall.Core/Formal/AsterF1GatedProof.cs text eol=lf
+src/ringfall-core/Ringfall.Core/Formal/AsterF1P1EvidenceBridge.cs text eol=lf
+src/ringfall-core/Ringfall.Core/Formal/AsterF1P1Facts.cs text eol=lf
+src/ringfall-core/Ringfall.Core/Formal/AsterF1P1Input.cs text eol=lf
+src/ringfall-core/Ringfall.Headless/AsterF1GatedCommand.cs text eol=lf
+src/ringfall-core/Ringfall.Headless/AsterF1TrustedDocker.cs text eol=lf
+src/ringfall-core/Ringfall.Headless/Program.cs -text
+src/ringfall-core/formal/aster-f1-v0.1/README.md text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/aster-f1-v0.1.problem text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/fixtures/cases.json text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/map_p1.py text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/run_preflight_v1.py text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/run_refinery.py text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/successor-preflight-v1.json text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/successor-preflight-v1.md text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/test_aster_f1.py text eol=lf
+src/ringfall-core/formal/aster-f1-v0.1/test_preflight_v1.py text eol=lf
