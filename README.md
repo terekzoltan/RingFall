@@ -2,7 +2,27 @@
 
 Ringfall is a replayable, inspectable, LLM-heavy civilization simulation set in a fractured orbital ring. It is built around deterministic simulation boundaries, typed action/tool contracts, memory/belief/truth separation, institutional distortion, council doctrine, OpenRouter-based model orchestration, and a Unity-rendered observer client.
 
-Current phase: Wave 0 bootstrap and Wave 1 contract handoff are closed through W1-S7/C1-K. Wave 1.5 contract CI readiness is accepted through CI15-A/CI15-B/CI15-C/CI15-D/CI15-E/CI15-F with no recorded CI-debt exception. Wave 2 is closed through K2-A/K2-B/K2-C/K2-D/K2-E/K2-F/K2-G/K2-H and the Wave 2 Meta closeout gate: the no-LLM Aster seed run is deterministic and writes smoke-validated manifest/snapshot/event/state-diff artifacts. Wave 3 is closed through B3-A/B/C/D/E/F/G/H and the Wave 3 Meta closeout gate: the Python brain scaffold emits deterministic schema-valid L1 packet/trace/cost evidence without a Core mutation path, and Track E validates that bundle. The active frontier is Wave 4 Step 1 sequence planning: Meta must offer optional bundled and split execution forms, while multiple epics may remain in one session row. Wave 4 implementation has not started. This repository is not ready for public use. The detailed design canon, world bible, implementation plan, and private coordination notes are local/private until an explicit export review approves public release material.
+The repository includes the deterministic Aster seed, schema-checked Brain proposals, and bounded, formally gated Core execution. The local host can deliver a completed Core outcome to its issuing actor through the Aster result inbox.
+
+## Try the Aster result inbox
+
+With the .NET 10 SDK and the Python dependencies in `requirements-dev.txt` installed, run the end-to-end example from the repository root:
+
+```sh
+dotnet test src/ringfall-core/Ringfall.Core.sln --filter FullyQualifiedName~AsterResultInboxTests
+```
+
+The example uses two different Aster actions and Core's publication writer. The first two delivery ticks return separate issuer-visible v0.1 results. Replaying a receipt delivers nothing twice. The fixture runs locally without a provider call.
+
+For published outcomes, run the existing Brain CLI from `src/ringfall-brain`:
+
+```sh
+python -m ringfall_brain.cli inbox --actor A1 ID1=MANIFEST_SHA256_1 ID2=MANIFEST_SHA256_2
+```
+
+Use the invocation ID and manifest hash recorded by the trusted local gate host in each original publication receipt. The host chooses the actor and supplies the receipt pins independently of candidate input. Keep the host's local temporary directory and receipt channel under its control. The CLI loads only the receipt, manifest, action trace and execution result, and outputs a schema-checked projection containing the issuer's summary, identifiers and execution status. Input conflicts, wrong recipients and altered artifacts are rejected.
+
+One command opens one process-local inbox. Each argument advances its delivery sequence. Duplicate publications produce a null result without consuming another delivery tick inside the Core inbox. Cross-process deduplication and simulation clock advancement are outside this API.
 
 ## First Playable Scope
 
@@ -68,11 +88,7 @@ Architectural guardrails:
 
 ## Current Non-Goals
 
-- no LLM-driven or multi-step simulation beyond the Wave 2 deterministic Aster T0 seed slice yet
-- no deterministic runtime beyond the Wave 2 C#/.NET headless core artifact slice yet
-- no Python brain provider/runtime beyond Wave 3 local mock packet output, schema validation, prompt-context draft surfaces, shell-only OpenRouter env validation, and dev/mock trace/cost artifacts yet
 - no production runtime schema service or generated contract bindings; current validation tooling is developer-only
-- no Refinery runtime integration or formal gate CI yet
 - no full formal world model
 - no Unity project yet
 - no OpenRouter/model execution yet
