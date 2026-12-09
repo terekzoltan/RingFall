@@ -24,6 +24,65 @@ Use the invocation ID and manifest hash recorded by the trusted local gate host 
 
 One command opens one process-local inbox. Each argument advances its delivery sequence. Duplicate publications produce a null result without consuming another delivery tick inside the Core inbox. Cross-process deduplication and simulation clock advancement are outside this API.
 
+### Run the December Aster DEV trial
+
+From the repository root in an ordinary PowerShell, with .NET 10, Python and the
+development dependencies already available, run:
+
+```powershell
+$oldTemp, $oldTmp, $oldPythonPath = $env:TEMP, $env:TMP, $env:PYTHONPATH
+$trialTemp = Join-Path ([IO.Path]::GetTempPath()) ("ringfall-dec-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $trialTemp -ErrorAction Stop | Out-Null
+try {
+    $env:TEMP = $env:TMP = $trialTemp
+    $env:PYTHONPATH = Join-Path $PWD 'src/ringfall-brain'
+    $gateRoot = Join-Path $trialTemp 'opencode'
+    if (Test-Path -LiteralPath $gateRoot) { throw 'opencode present before trial' }
+    'opencode before: absent'
+    dotnet restore src/ringfall-core/Ringfall.Inbox/Ringfall.Inbox.csproj --source $trialTemp -p:NuGetAudit=false
+    if ($LASTEXITCODE -ne 0) { throw 'offline restore failed' }
+    python -B -m ringfall_brain.cli aster-local-session --requests src/ringfall-brain/examples/aster-local-session.example.json
+    if ($LASTEXITCODE -ne 0) { throw 'DEV trial failed' }
+    if (Test-Path -LiteralPath $gateRoot) { throw 'opencode present after trial' }
+    'opencode after: absent'
+} finally {
+    $env:TEMP, $env:TMP, $env:PYTHONPATH = $oldTemp, $oldTmp, $oldPythonPath
+    Remove-Item -LiteralPath $trialTemp -Recurse
+}
+```
+
+Only the newly created temporary directory is removed. Python and the .NET host
+inherit its process-local `TEMP`/`TMP`. The trusted DEV host loads the Aster
+fixture once, then processes the schema-valid requests against that same state.
+It binds the real A1/A2/A1 actors and advances its clock once per handled request;
+the example's claimed issuer, layer, and tick `99` do not control the session.
+The outstanding results are read in reverse processing order to show that reads
+do not assign ticks.
+
+| Request packet | Schema validation | Core issuer / processing tick | Core decision / execution status | Issuer-visible result ID |
+|---|---|---|---|---|
+| `dec-a1-first` | `passed` | A1 / 0 | `allowed` / `success` | `execution-result:dec-a1-first` |
+| `dec-a2-denied` | `passed` | A2 / 1 | `denied` / `rejected` | `execution-result:dec-a2-denied` |
+| `dec-missing-mode` | `failed` | none | no Core handling (`core: null`) | none |
+| `dec-a1-last` | `passed` | A1 / 2 | `allowed` / `success` | `execution-result:dec-a1-last` |
+
+Both A1 dry runs are non-mutating; A2 lacks the grid-panel tool reference. The
+JSON is a trusted host report combining the submission audit and separate
+issuer-specific reads. In `reads`, expect ticks `2, 1, 0`, `wrong_issuer: null`
+and `replay: null` for each packet, and a single `delivery` for the bound issuer.
+Each delivery carries its original processing tick and the existing result
+projection: packet identifiers and status, contract type/version, and
+`issuer_observable.summary`. It contains no hidden-world metrics, state diffs,
+or effect references. This is a local DEV trial with no formal proof or
+cross-process inbox guarantee.
+
+For the Track D compatibility check, use separate controlled A1 gate receipts
+with the shipped `inbox --actor` command above. Send the WorkOrder receipt, the
+tool receipt, then the first receipt again. Expect `schema_valid: true`,
+delivery ticks `0, 1, 2` with `success`, `deferred`, and `null`, respectively,
+and no internal fields. `AsterResultInboxTests` includes this receipt-based smoke
+using Core's fixture publication writer; the December trial does not use it.
+
 ## First Playable Scope
 
 The first playable target is **Ringfall FP1: Aster/Vireo/Black Seam Slice**.

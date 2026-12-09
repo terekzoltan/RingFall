@@ -117,4 +117,45 @@ public sealed class AsterResultInboxTests
         Assert.IsNull(inbox.Advance(1, original));
         Assert.ThrowsExactly<InvalidDataException>(() => inbox.Advance(2, "../elsewhere"));
     }
+
+    [TestMethod]
+    public void Dev_session_binds_actual_issuers_and_processing_ticks_and_delivers_only_once()
+    {
+        var stateJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "aster-minimal-world-state.json"));
+        var session = new AsterLocalSession(stateJson);
+        var attempts = new[] { ("first", "A2", "L2"), ("second", "A1", "L1"), ("third", "A2", "system") };
+        var expected = new[] { ("A1", "allowed", "success"), ("A2", "denied", "rejected"), ("A1", "allowed", "success") };
+
+        for (var turn = 0; turn < attempts.Length; turn++)
+        {
+            var (packet, claimedIssuer, claimedLayer) = attempts[turn];
+            using var request = JsonDocument.Parse($$"""
+                {"packet_id":"{{packet}}","packet_type":"ToolActionRequest","schema_version":"0.1",
+                 "issuer_id":"{{claimedIssuer}}","issuer_layer":"{{claimedLayer}}","issued_at_tick":99,
+                 "source_context_id":"dev-check","tool_id":"local_grid_panel","action":"dry_run_reroute","mode":"dry_run",
+                 "arguments":{"from_branch":"Aster-G3","to_branch":"Aster-G4","load_fraction":0.1}
+                }
+                """);
+            Assert.AreEqual(new AsterLocalSession.Submission(packet, expected[turn].Item1, turn, expected[turn].Item2),
+                session.Submit(request.RootElement));
+            if (turn == 0)
+                Assert.ThrowsExactly<InvalidDataException>(() => session.Submit(request.RootElement));
+        }
+
+        // Results carry the earlier processing ticks even when read in reverse order.
+        for (var turn = attempts.Length - 1; turn >= 0; turn--)
+        {
+            var packet = attempts[turn].Item1;
+            var (issuer, _, status) = expected[turn];
+            Assert.IsNull(session.Read(issuer == "A1" ? "A2" : "A1", packet));
+            var delivery = session.Read(issuer, packet);
+            Assert.IsNotNull(delivery);
+            Assert.AreEqual(turn, delivery.ProcessingTick);
+            Assert.AreEqual(issuer, delivery.IssuerId);
+            Assert.AreEqual(packet, delivery.Result.SourcePacketId);
+            Assert.AreEqual("execution-result:" + packet, delivery.Result.PacketId);
+            Assert.AreEqual(status, delivery.Result.ExecutionStatus);
+            Assert.IsNull(session.Read(issuer, packet));
+        }
+    }
 }

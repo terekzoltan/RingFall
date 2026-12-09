@@ -1,6 +1,62 @@
 # Combined Execution Sequencing Plan
 
-## Current AWC5 frontier (2026-09-27)
+## RF-DEC-E01
+
+**December milestone, 2026-12-08.** PR #8 delivered the Aster result inbox
+at `490adec3d9050d20ae5d28204387597c1a816de2`. The Owner selected the next
+local consumer trial from main `9d7c835bdc625193ad8c403cee38ae214a3b1baf`.
+This standalone milestone sits outside the Wave 4 sequence. Its admission
+follows the [scoped overlay](../../ops/PROJECT_OVERLAY.md#december-local-aster-trial).
+
+| Session | Epic(s) | Prerequisite | Assignment and stop |
+|---|---|---|---|
+| Track B session (`ringfall-a4g`, profile `ringfall.track-b`) | RF-DEC-E01 | **READY.** Independent Meta receipt and verified alternate participant/execution binding are recorded in [State](../../ops/PROJECT_STATE.md#december-milestone). Recheck participant availability before dispatch. | Sole writer for a deterministic DEV ONLY Aster host run through the Python CLI. Track D checks CLI compatibility read-only on the candidate. Independent Meta then reviews that same candidate and records the first product verdict. |
+
+**Product write scope.** Paths below are relative to the repository root.
+Track B owns the Core adapter and has the Python contribution for this Epic.
+
+| Area | Permitted paths |
+|---|---|
+| Core and trusted local host | `src/ringfall-core/Ringfall.Inbox/Program.cs`, `src/ringfall-core/Ringfall.Core/Actions/AsterResultInbox.cs`, and `src/ringfall-core/Ringfall.Core/Actions/AsterLocalSession.cs` |
+| Python facade | `src/ringfall-brain/ringfall_brain/aster_inbox.py` and `src/ringfall-brain/ringfall_brain/cli.py` |
+| Focused tests and local input | `src/ringfall-core/Ringfall.Core.Tests/AsterResultInboxTests.cs`, `src/ringfall-brain/tests/test_aster_inbox.py`, `src/ringfall-brain/tests/test_cli.py`, and an optional `src/ringfall-brain/examples/aster-local-session.example.json` |
+| Consumer instructions | Root `README.md` |
+
+**Consumer trial.** From a normal shell, run the documented Python CLI against
+a fresh DEV session with the existing request schemas. Keep this trial separate
+from the shipped A1-gated receipt route and preserve `inbox --actor` behavior.
+
+1. Use a fresh ordinary directory as process-scoped `TEMP` and `TMP`, inherited
+   by Python and .NET. Check that `opencode` under that isolated root is absent
+   before and after the documented run. Leave the user's existing temp data alone.
+2. `AsterLocalSession.cs` owns a deterministic Core-side DEV session clock and
+   processes submissions against the same session state at ticks 0, 1 and 2.
+   Interleave A1 and A2. The trusted session binds issuer and processing tick;
+   request claims do not set either. Record each submitted packet's ID, issuer,
+   tick and outcome and bind Core-produced results to those values independently
+   of delivery order. Three inbox advances, caller-supplied tick labels or reruns
+   of the T0 fixture do not count as Core ticks.
+3. Use A1 for a successful non-mutating grid-panel dry run and A2 (without tool
+   authority) for a genuine Core denial. Validate the actual request with the
+   existing Python Draft 2020-12 validator and unchanged request schema before
+   passing it to Core. Both schema-valid requests report `schema_validation:
+   passed` with a separate Core outcome. A parseable JSON request missing a
+   required field reports `failed`, with no Core handling or inbox result.
+4. Assert that each issuer reads only its own Core-produced results with the
+   expected ID, processing tick and outcome. Wrong-issuer reads and same-session
+   replay return no result. Check actor-visible output for hidden-world fields.
+5. Track D checks the shipped `inbox --actor` form, receipt ordering and duplicate
+   handling with separate controlled fixtures, and reads the new CLI example for
+   compatibility. Meta independently checks the exact diff, trial outputs and
+   Track D result before its verdict.
+
+Core retains authority for execution decisions, ticks and result routing. The formal A1
+proof gate, shared contracts, Collector and external provider trials stay
+outside this milestone. General simulation changes beyond the bounded DEV
+session adapter also require a scope decision. A required expansion returns
+to Meta for formal routing. Stop at the first independent product verdict.
+
+## Historical AWC5 frontier (2026-09-27)
 
 Wave 4 Step 4 A4-G/H are accepted and integrated in `main` at
 `cc067ece4f3b699abbec8f7293daabd75a4ec545`, tree

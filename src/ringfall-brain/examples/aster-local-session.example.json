@@ -1,0 +1,55 @@
+{
+  "requests": [
+    {
+      "packet_id": "dec-a1-first",
+      "packet_type": "ToolActionRequest",
+      "schema_version": "0.1",
+      "issuer_id": "A2",
+      "issuer_layer": "L2",
+      "issued_at_tick": 99,
+      "source_context_id": "dec-dev-trial",
+      "tool_id": "local_grid_panel",
+      "action": "dry_run_reroute",
+      "mode": "dry_run",
+      "arguments": {"from_branch": "Aster-G3", "to_branch": "Aster-G4", "load_fraction": 0.1}
+    },
+    {
+      "packet_id": "dec-a2-denied",
+      "packet_type": "ToolActionRequest",
+      "schema_version": "0.1",
+      "issuer_id": "A1",
+      "issuer_layer": "L1",
+      "issued_at_tick": 99,
+      "source_context_id": "dec-dev-trial",
+      "tool_id": "local_grid_panel",
+      "action": "dry_run_reroute",
+      "mode": "dry_run",
+      "arguments": {"from_branch": "Aster-G3", "to_branch": "Aster-G4", "load_fraction": 0.1}
+    },
+    {
+      "packet_id": "dec-missing-mode",
+      "packet_type": "ToolActionRequest",
+      "schema_version": "0.1",
+      "issuer_id": "A1",
+      "issuer_layer": "L1",
+      "issued_at_tick": 99,
+      "source_context_id": "dec-dev-trial",
+      "tool_id": "local_grid_panel",
+      "action": "dry_run_reroute",
+      "arguments": {"from_branch": "Aster-G3", "to_branch": "Aster-G4", "load_fraction": 0.1}
+    },
+    {
+      "packet_id": "dec-a1-last",
+      "packet_type": "ToolActionRequest",
+      "schema_version": "0.1",
+      "issuer_id": "A2",
+      "issuer_layer": "system",
+      "issued_at_tick": 99,
+      "source_context_id": "dec-dev-trial",
+      "tool_id": "local_grid_panel",
+      "action": "dry_run_reroute",
+      "mode": "dry_run",
+      "arguments": {"from_branch": "Aster-G3", "to_branch": "Aster-G4", "load_fraction": 0.2}
+    }
+  ]
+}

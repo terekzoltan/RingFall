@@ -36,6 +36,19 @@ the accepted Epic artifact, then the adopted Canon and selected role runbook.
 - On ambiguous authority, candidate, transport, hidden-truth, or mutation state,
   stop and use bounded read-only diagnosis before asking one exact question.
 
+## December local Aster trial
+
+For `RF-DEC-E01` only, the Owner selected Tier 2 on 2026-12-08 with
+`delivery_route=ORCHESTRATOR_DEV_3STEP`, `supervision_mode=epic_autonomous`
+and `speedMode=standard`. The [December milestone](../docs/plans/Combined-Execution-Sequencing-Plan.md#rf-dec-e01)
+defines the exact paths, prerequisites and consumer checks. Meta approved the
+three-file READY placement as recorded in [State](PROJECT_STATE.md#december-milestone).
+The distinct, enrolled alternate
+Track B is the sole product writer on the dedicated Epic checkout. Track D checks
+Python CLI compatibility read-only. Independent Meta reviews the same candidate.
+The Owner's grant ends at the first product-review verdict. Local closeout,
+publication and any further lifecycle step require a separate decision.
+
 ## Router V2 adoption
 
 Under explicit Owner enrollment, FAL may update only the marked observed-progress

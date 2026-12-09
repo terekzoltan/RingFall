@@ -47,6 +47,8 @@ def build_parser() -> argparse.ArgumentParser:
     inbox = subparsers.add_parser("inbox", help="Read issued Aster results in a single Core inbox session.")
     inbox.add_argument("--actor", required=True, help="Actor selected by the local host.")
     inbox.add_argument("invocations", nargs="+", help="Trusted ID=manifest_sha256 pairs in delivery order.")
+    session = subparsers.add_parser("aster-local-session", help="Run the bounded, trusted-host Aster DEV trial.")
+    session.add_argument("--requests", required=True, help="JSON file containing the request batch.")
 
     mock_parser = subparsers.add_parser("mock", help="Deterministic mock commands.")
     mock_subparsers = mock_parser.add_subparsers(dest="mock_command")
@@ -124,6 +126,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("Core inbox input unavailable or rejected", file=sys.stderr)
             return 2
         print(json.dumps({"schema_valid": True, "ticks": ticks}, separators=(",", ":")))
+        return 0
+
+    if args.command == "aster-local-session":
+        from ringfall_brain.aster_inbox import run_dev_session
+
+        try:
+            batch = _load_json_object(Path(args.requests), "Aster DEV batch")
+            if set(batch) != {"requests"} or not isinstance(batch["requests"], list):
+                raise ValueError("expected a requests array")
+            result = run_dev_session(batch["requests"])
+        except (OSError, RuntimeError, ValueError):
+            print("Aster DEV session input unavailable or rejected", file=sys.stderr)
+            return 2
+        print(json.dumps(result, separators=(",", ":")))
         return 0
 
     if args.command == "mock" and args.mock_command == "pulse":
